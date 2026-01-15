@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AudioBook Converter</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">🎧</div>
+                <div class="brand-text">
+                    <h1>AudioBook Converter</h1>
+                    <span>Chuyển đổi Ebook & YouTube thành MP3</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tab-container">
+            <button class="tab-button active" id="tabEbook" onclick="switchTab('ebook')">
+                <span class="tab-icon">📚</span>
+                <span class="tab-label">Ebook → Audio</span>
+            </button>
+            <button class="tab-button" id="tabYoutube" onclick="switchTab('youtube')">
+                <span class="tab-icon">🎵</span>
+                <span class="tab-label">YouTube → MP3</span>
+            </button>
+        </div>
+
+        <!-- Ebook Panel -->
+        <div class="panel active" id="panelEbook">
+            <!-- Upload Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📤 Chọn file Ebook</h2>
+                </div>
+                <div class="card-body">
+                    <div class="dropzone" id="dropzone">
+                        <div class="dropzone-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <p class="dropzone-text">Kéo thả file vào đây</p>
+                        <p class="dropzone-subtext">hoặc click để chọn file</p>
+                        <div class="dropzone-formats">
+                            <span class="format-tag">EPUB</span>
+                            <span class="format-tag">PDF</span>
+                            <span class="format-tag">TXT</span>
+                            <span class="format-tag">AZW3</span>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" accept=".epub,.pdf,.txt,.azw3" style="display: none;">
+                    
+                    <!-- Selected File -->
+                    <div class="selected-file" id="selectedFile">
+                        <div class="file-icon">📄</div>
+                        <div class="file-info">
+                            <span class="file-name" id="fileName">document.epub</span>
+                            <span class="file-size" id="fileSize">2.5 MB</span>
+                        </div>
+                        <button class="btn-remove" id="btnRemoveFile" title="Xóa file">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Folder Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📁 Thư mục lưu kết quả</h2>
+                </div>
+                <div class="card-body">
+                    <div class="setting-group">
+                        <label class="setting-label">Đường dẫn thư mục (để trống = mặc định)</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📂</span>
+                            <input type="text" id="outputFolder" class="text-input" placeholder="VD: D:\Music\Audiobooks hoặc để trống">
+                        </div>
+                        <div class="folder-presets">
+                            <button class="btn-preset" onclick="setPresetFolder('desktop')">🖥️ Desktop</button>
+                            <button class="btn-preset" onclick="setPresetFolder('documents')">📄 Documents</button>
+                            <button class="btn-preset" onclick="setPresetFolder('music')">🎵 Music</button>
+                            <button class="btn-preset" onclick="setPresetFolder('downloads')">⬇️ Downloads</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>⚙️ Cài đặt giọng đọc</h2>
+                </div>
+                <div class="card-body">
+                    <div class="settings-row">
+                        <div class="setting-group">
+                            <label class="setting-label">Giọng đọc</label>
+                            <div class="select-wrapper">
+                                <select id="voiceSelect" class="select-input">
+                                    <option value="vi-VN-HoaiMyNeural">👩 Hoài My (Nữ - Miền Nam)</option>
+                                    <option value="vi-VN-NamMinhNeural">👨 Nam Minh (Nam - Miền Nam)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="setting-group">
+                            <label class="setting-label">
+                                Tốc độ đọc: <span class="speed-value" id="speedValue">1.0x</span>
+                            </label>
+                            <input type="range" id="speedRange" class="range-input" min="0.5" max="2" step="0.1" value="1">
+                            <div class="range-labels">
+                                <span>Chậm</span>
+                                <span>Nhanh</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg" id="btnConvert" disabled>
+                        <span class="btn-icon">🎙️</span>
+                        <span class="btn-text">Bắt đầu chuyển đổi</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div class="card card-progress" id="cardProgress">
+                <div class="card-header">
+                    <h2>⏳ Đang xử lý</h2>
+                    <span class="progress-percentage" id="progressPercent">0%</span>
+                </div>
+                <div class="card-body">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <p class="progress-status" id="progressStatus">Đang chuẩn bị...</p>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card card-results" id="cardResults">
+                <div class="card-header">
+                    <h2>✅ Hoàn thành</h2>
+                    <button class="btn btn-secondary btn-sm" id="btnDownloadAll">
+                        <span>📥</span> Tải tất cả (ZIP)
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="results-stats" id="resultsStats"></div>
+                    <div class="output-path-info" id="outputPathInfo"></div>
+                    <div class="results-list" id="resultsList"></div>
+                    <div class="audio-player" id="audioPlayer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- YouTube Panel -->
+        <div class="panel" id="panelYoutube">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎬 Tải nhạc từ YouTube</h2>
+                </div>
+                <div class="card-body">
+                    <div class="input-group">
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔗</span>
+                            <input type="url" id="youtubeUrl" class="text-input" placeholder="Dán link YouTube vào đây...">
+                        </div>
+                        <button class="btn btn-primary" id="btnYoutubeDownload">
+                            <span class="btn-icon">⬇️</span>
+                            <span class="btn-text">Tải MP3</span>
+                        </button>
+                    </div>
+                    
+                    <!-- YouTube Output Folder -->
+                    <div class="setting-group" style="margin-top: 16px;">
+                        <label class="setting-label">Thư mục lưu (để trống = mặc định)</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📂</span>
+                            <input type="text" id="ytOutputFolder" class="text-input" placeholder="VD: D:\Music hoặc để trống">
+                        </div>
+                    </div>
+                    
+                    <div class="notice">
+                        <span class="notice-icon">⚠️</span>
+                        <span class="notice-text">Chỉ sử dụng cho mục đích cá nhân. Tôn trọng bản quyền nội dung.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- YouTube Progress -->
+            <div class="card card-progress" id="ytCardProgress">
+                <div class="card-header">
+                    <h2>⏳ Đang tải xuống</h2>
+                    <span class="progress-percentage" id="ytProgressPercent">0%</span>
+                </div>
+                <div class="card-body">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="ytProgressBar"></div>
+                    </div>
+                    <p class="progress-status" id="ytProgressStatus">Đang kết nối...</p>
+                </div>
+            </div>
+
+            <!-- YouTube Results -->
+            <div class="card card-results" id="ytCardResults">
+                <div class="card-header">
+                    <h2>✅ Tải xuống thành công</h2>
+                </div>
+                <div class="card-body">
+                    <div class="output-path-info" id="ytOutputPathInfo"></div>
+                    <div class="results-list" id="ytResultsList"></div>
+                    <div class="audio-player" id="ytAudioPlayer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Made with ❤️ for audiobook lovers</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container">
+        <div class="toast" id="toast">
+            <span class="toast-icon" id="toastIcon">✅</span>
+            <span class="toast-message" id="toastMessage">Thông báo</span>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
